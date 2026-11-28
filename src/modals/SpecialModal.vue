@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { closeModal, flash, state, type Modal } from '@/store'
+import { computed, ref } from 'vue'
+import { closeModal, deleteSpecial, flash, state, type Modal } from '@/store'
 import ModalBox from '@/components/Modal.vue'
+import Icon from '@/components/Icon.vue'
 
 const m = computed(() => state.modal as Extract<Modal, { type: 'special' }>)
 const d = computed(() => m.value.draft)
@@ -23,6 +24,11 @@ const save = () => {
   closeModal()
   flash(orig ? 'Special date updated' : 'Special date added')
 }
+const confirmDel = ref(false)
+const remove = () => {
+  deleteSpecial(m.value.orig!)
+  closeModal()
+}
 </script>
 <template>
   <ModalBox :title="m.orig ? 'Edit special date' : 'Add special date'" :width="540" @input="m.err = ''">
@@ -40,6 +46,15 @@ const save = () => {
     <div v-if="d.mode === 'limit'" class="field" style="width: 220px"><label class="lbl" for="sp-q">Quota for that day *</label><input id="sp-q" v-model="d.q" class="input num" type="number" min="1" /></div>
     <div v-if="affected.length" class="banner banner-err" style="font-size: 13.5px; padding: 10px 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FF1D47" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><path d="M12 3l10 18H2z" /></svg><span>Schools that already chose this date: {{ affected.join(', ') }}. After you save, they’ll show as an alert on the Dates tab.</span></div>
     <span v-if="m.err" role="alert" style="font-size: 13.5px; color: #FF1D47">{{ m.err }}</span>
-    <template #footer><button class="btn btn-primary" @click="save">Save</button><button class="btn btn-ghost" @click="closeModal">Cancel</button></template>
+    <template #footer>
+      <template v-if="confirmDel">
+        <span style="font-size: 14.5px; font-weight: 600">Delete this special date?</span>
+        <button class="btn btn-danger" style="margin-inline-start: auto" @click="remove">Delete</button><button class="btn btn-ghost" @click="confirmDel = false">Cancel</button>
+      </template>
+      <template v-else>
+      <button class="btn btn-primary" @click="save">Save</button><button class="btn btn-ghost" @click="closeModal">Cancel</button>
+      <button v-if="m.orig" class="btn btn-ghost" style="margin-inline-start: auto; color: #FF1D47" @click="confirmDel = true"><Icon name="trash" :size="16" />Delete date</button>
+      </template>
+    </template>
   </ModalBox>
 </template>

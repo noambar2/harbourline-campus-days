@@ -57,7 +57,7 @@ const rows = computed(() => {
     return true
   })
 })
-const dqTitle = (r: Student) => r.dq ? 'Excluded by ' + r.dq.byName + ' on ' + r.dq.at + ' · Reason: ' + r.dq.reason + (r.dq.note ? ' — ' + r.dq.note : '') : ''
+const dqTitle = (r: Student) => r.dq ? 'Marked ineligible by ' + r.dq.byName + ' on ' + r.dq.at + ' · Reason: ' + r.dq.reason + (r.dq.note ? ' — ' + r.dq.note : '') : ''
 const savedMsg = (m: string) => flash(sent.value ? m + ' and sent to Harbourline' : m)
 const touch = () => { if (sent.value) inst.value.upd = { by: 'school', at: today() } }
 
@@ -236,7 +236,7 @@ const requestChange = () => flash('Date change request sent to Harbourline')
         </div>
         <div v-if="dqN" class="banner banner-office" role="status" style="flex: 1 1 0; min-width: 0">
           <Icon name="building" :size="20" :sw="1.9" style="color: #AF52DE; flex-shrink: 0; margin-top: 1px" />
-          <span style="flex: 1">{{ dqN === 1 ? 'One student was' : dqN + ' students were' }} excluded by Harbourline. Excluded students won't be invited and can't be edited. Contact us if you have questions.</span>
+          <span style="flex: 1">{{ dqN === 1 ? 'One student was' : dqN + ' students were' }} marked as ineligible by Harbourline. Ineligible students won't be invited and can't be edited. Contact us if you have questions.</span>
         </div>
       </div>
       <div class="toolbar">
@@ -274,14 +274,14 @@ const requestChange = () => flash('Date change request sent to Harbourline')
             <span role="cell" class="num" :style="{ display: 'flex', alignItems: 'center', gap: '6px', color: errsOf(r).phone ? '#FF1D47' : 'inherit' }" :title="errsOf(r).phone"><svg v-if="errsOf(r).phone" width="14" height="14" viewBox="0 0 24 24" fill="#FF1D47" aria-label="Error"><path d="M12 3l10 18H2z" /></svg><span>{{ r.phone || 'Missing' }}</span></span>
             <span role="cell" style="min-width: 0">
               <span v-if="!r.dq" class="ell" style="display: block; color: #6D6E8D" :title="r.note">{{ r.note }}</span>
-              <span v-else class="chip chip-none" :title="dqTitle(r)"><Icon name="ban" :size="12" :sw="2.4" />Excluded by Harbourline</span>
+              <span v-else class="chip chip-none" :title="dqTitle(r)"><Icon name="ban" :size="12" :sw="2.4" />Marked ineligible by Harbourline</span>
             </span>
             <span role="cell" style="display: flex; justify-content: flex-end">
               <template v-if="!r.dq">
                 <button class="icon-btn" aria-label="Edit student" @click="startEdit(r)"><Icon name="edit" :size="17" /></button>
                 <button class="icon-btn is-danger" aria-label="Remove student" @click="del(r)"><Icon name="trash" :size="17" /></button>
               </template>
-              <span v-else style="width: 72px; display: inline-flex; justify-content: center; color: #ACACBE" role="img" aria-label="Excluded by Harbourline, can't be edited" title="Excluded by Harbourline, can't be edited"><Icon name="lock" :size="17" /></span>
+              <span v-else style="width: 72px; display: inline-flex; justify-content: center; color: #ACACBE" role="img" aria-label="Marked ineligible by Harbourline, can't be edited" title="Marked ineligible by Harbourline, can't be edited"><Icon name="lock" :size="17" /></span>
             </span>
           </div>
         </template>
@@ -309,9 +309,9 @@ const requestChange = () => flash('Date change request sent to Harbourline')
           <div class="card-h"><h2 id="cal-t" class="card-t">Choose campus day dates</h2></div>
           <div style="padding: 18px 24px 22px; display: flex; flex-direction: column; gap: 16px">
             <div style="display: flex; gap: 10px">
-              <button v-for="g in (['bog', 'tz'] as const)" :key="g" class="grp-tab" :aria-pressed="group === g" @click="group = g"><span style="font-size: 15px; font-weight: 700">{{ g === 'bog' ? 'Year 12' : 'Year 11' }}</span><span class="num" style="font-size: 13px; color: #6D6E8D">{{ sc.dates[g].length }} of 4 chosen</span></button>
+              <button v-for="g in (['bog', 'tz'] as const)" :key="g" class="grp-tab" :aria-pressed="group === g" @click="group = g"><span style="font-size: 15px; font-weight: 700">{{ GROUP_LABEL[g] }}</span><span class="num" style="font-size: 13px; color: #6D6E8D">{{ sc.dates[g].length }} of {{ inst.maxDates[g] }} chosen</span></button>
             </div>
-            <Calendar v-model:mi="mi" :picked="sc.dates[group]" :max="4" @toggle="toggleDate" />
+            <Calendar v-model:mi="mi" :picked="sc.dates[group]" :max="inst.maxDates[group]" @toggle="toggleDate" />
             <div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 12.5px; color: #6D6E8D; padding-top: 4px; border-top: 1px solid #EAEDEF">
               <span style="display: inline-flex; align-items: center; gap: 6px; padding-top: 10px"><span class="legend-dot" style="border-radius: 3px; background: #5D87FF"></span>Chosen</span>
               <span style="display: inline-flex; align-items: center; gap: 6px; padding-top: 10px"><span class="legend-dot" style="width: 6px; height: 6px; background: #FF8D28"></span>Reduced quota</span>
@@ -325,7 +325,7 @@ const requestChange = () => flash('Date change request sent to Harbourline')
             <div class="card-h"><h2 id="sum-t" class="card-t">Chosen dates</h2><span style="font-size: 13px; color: #6D6E8D">1–4 dates per year group, 3–4 recommended</span></div>
             <div style="padding: 16px 24px 20px; display: flex; flex-direction: column; gap: 16px">
               <div v-for="(g, k) in (['bog', 'tz'] as const)" :key="g" :style="'display: flex; flex-direction: column; gap: 8px' + (k ? '; padding-top: 14px; border-top: 1px solid #EAEDEF' : '')">
-                <span style="font-size: 14px; font-weight: 600">{{ g === 'bog' ? 'Year 12' : 'Year 11' }} <span class="num" style="font-weight: 400; color: #6D6E8D">({{ g === 'bog' ? bogN : tzN }} students)</span></span>
+                <span style="font-size: 14px; font-weight: 600">{{ GROUP_LABEL[g] }} <span class="num" style="font-weight: 400; color: #6D6E8D">({{ g === 'bog' ? bogN : tzN }} students)</span></span>
                 <div class="dates-wrap">
                   <DateChip v-for="d in sortedDates(g)" :key="d" :d="d" :by="byOf(g, d)" show-by removable @remove="removeDate(g, d)" />
                   <span v-if="!sc.dates[g].length" style="font-size: 13.5px; color: #ACACBE">No dates chosen yet</span>
@@ -373,7 +373,7 @@ const requestChange = () => flash('Date change request sent to Harbourline')
         </div>
         <div v-if="dqN" class="banner banner-office" role="status">
           <Icon name="ban" :size="20" :sw="1.9" style="color: #AF52DE; flex-shrink: 0; margin-top: 1px" />
-          <span style="flex: 1">{{ dqN === 1 ? 'One student was excluded by Harbourline and won’t be invited.' : dqN + ' students were excluded by Harbourline and won’t be invited.' }}</span>
+          <span style="flex: 1">{{ dqN === 1 ? 'One student was marked as ineligible by Harbourline and won’t be invited.' : dqN + ' students were marked as ineligible by Harbourline and won’t be invited.' }}</span>
           <button class="link-btn" @click="openStudents">View</button>
         </div>
       </div>
@@ -410,7 +410,7 @@ const requestChange = () => flash('Date change request sent to Harbourline')
             <div style="display: flex; flex-direction: column; gap: 2px"><span class="lbl">Year 12</span><strong class="num" style="font-size: 24px">{{ bogN }}</strong></div>
             <div style="display: flex; flex-direction: column; gap: 2px"><span class="lbl">Year 11</span><strong class="num" style="font-size: 24px">{{ tzN }}</strong></div>
           </div>
-          <div v-if="dqN" style="padding: 0 24px 18px; font-size: 13px; color: #AF52DE">+ {{ dqN }} excluded by Harbourline</div>
+          <div v-if="dqN" style="padding: 0 24px 18px; font-size: 13px; color: #AF52DE">+ {{ dqN }} marked ineligible by Harbourline</div>
         </section>
 
         <section class="card" aria-labelledby="md-t">

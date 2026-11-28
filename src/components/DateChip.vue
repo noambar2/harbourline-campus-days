@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { state } from '@/store'
-import { dayLabel, full } from '@/lib/dates'
+import { dayLabel, full, officeTip } from '@/lib/dates'
+import HoverTip from '@/components/HoverTip.vue'
 
-const props = defineProps<{ d: string; by?: 'school' | 'office'; showBy?: boolean; removable?: boolean }>()
+const props = defineProps<{ d: string; by?: 'school' | 'office'; from?: string; showBy?: boolean; removable?: boolean; hoverTip?: boolean }>()
 defineEmits<{ remove: [] }>()
 
 const info = computed(() => {
@@ -13,12 +14,19 @@ const info = computed(() => {
   let title = full(props.d)
   if (blocked) title += ' · Blocked: ' + sp!.desc
   else if (sp) title += ' · Reduced quota (' + sp.quota + '): ' + sp.desc
-  if (isO) title += ' · Edited by Harbourline'
+  if (isO) title += ' · ' + officeTip({ from: props.from })
   return { blocked, isO: isO && !blocked, title, cls: 'date-chip' + (blocked ? ' is-blocked' : isO ? ' is-office' : '') }
 })
 </script>
 <template>
-  <span :class="info.cls" :title="info.title">
+  <HoverTip v-if="hoverTip" :text="info.title">
+    <span :class="info.cls" tabindex="0">
+      <svg v-if="info.blocked" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-label="Blocked"><path d="M12 3l10 18H2z" /></svg>
+      <svg v-if="info.isO" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Edited by Harbourline"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
+      {{ dayLabel(d) }}
+    </span>
+  </HoverTip>
+  <span v-else :class="info.cls" :title="info.title">
     <svg v-if="info.blocked" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-label="Blocked"><path d="M12 3l10 18H2z" /></svg>
     <svg v-if="info.isO" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Edited by Harbourline"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
     {{ dayLabel(d) }}

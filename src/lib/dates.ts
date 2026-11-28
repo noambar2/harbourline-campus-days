@@ -1,4 +1,4 @@
-import type { Group, Special } from '@/types'
+import type { Group, PickedDate, RemovedDate, Special } from '@/types'
 
 /** Weeks start on Monday. */
 export const WDN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -26,8 +26,14 @@ export const full = (iso: string) => {
   const p = iso.split('-')
   return p[2] + '/' + p[1] + '/' + p[0]
 }
-export const dayLabel = (iso: string) => WDN[dow(iso)] + ' ' + ddmm(iso)
+export const shortDate = (iso: string) => ddmm(iso) + '/' + iso.slice(2, 4)
+export const dayLabel = (iso: string) => WDN[dow(iso)] + ' ' + shortDate(iso)
 export const dayName = (iso: string) => WDN[dow(iso)]
+export const officeTip = (x: { from?: string; at?: string }) =>
+  (x.from ? 'Chosen by Harbourline instead of ' + full(x.from) : 'Edited by Harbourline') + (x.at ? ' on ' + x.at : '')
+export const removedTip = (x: { at?: string }) => 'Removed by Harbourline' + (x.at ? ' on ' + x.at : '')
+/** Removed dates that no current date has replaced yet, in removal order. */
+export const openRemoved = (dates: PickedDate[], removed: RemovedDate[]) => removed.filter(r => !dates.some(x => x.from === r.d))
 
 export const specialMap = (specials: Special[]) => {
   const m: Record<string, Special> = {}
