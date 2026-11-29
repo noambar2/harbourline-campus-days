@@ -24,7 +24,6 @@ const isSchool = (id: string) => state.role === 'school' && state.schoolId === i
   <div class="app" dir="ltr">
     <nav aria-label="Main menu" style="width: 52px; flex-shrink: 0; background: linear-gradient(to bottom, #5C6BF3 0%, #4389F7 100%); display: flex; flex-direction: column; align-items: center">
       <div style="height: 56px; width: 100%; display: flex; align-items: center; justify-content: center">
-        <div title="Harbourline University" style="width: 28px; height: 28px; border-radius: 7px; background: #fff; color: #5C6BF3; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700">H</div>
       </div>
       <button class="rail-btn" aria-label="Home"><Icon name="home" :size="22" :sw="1.7" /></button>
       <button class="rail-btn" aria-label="Applicants"><Icon name="usersearch" :size="22" :sw="1.7" /></button>
